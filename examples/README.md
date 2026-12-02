@@ -12,6 +12,7 @@ Small console programs, one per common task. Each one is a complete Java file yo
 | [TransformToFacturX](TransformToFacturX/TransformToFacturX.java) | Turn an ordinary PDF invoice into a Factur-X invoice. AI reads the PDF, so a person checks the result. |
 | [ParsePdfInvoice](ParsePdfInvoice/ParsePdfInvoice.java) | Read an ordinary PDF invoice, typed, scanned or photographed, into the invoice model with AI, and see how sure the read was per area. |
 | [ExtractJsonAndAttachments](ExtractJsonAndAttachments/ExtractJsonAndAttachments.java) | Read a received Factur-X invoice as a typed `InvoiceDocument` and save its embedded attachments as a ZIP. |
+| [DetectFileType](DetectFileType/DetectFileType.java) | Tell what a received file is with `extractMeta`, then validate a Factur-X or ZUGFeRD PDF with `validateFacturX`. |
 
 ## Run an example
 
@@ -24,4 +25,4 @@ Small console programs, one per common task. Each one is a complete Java file yo
 
 The examples compile against the library source in this repository, and every build compiles them, so they always match the code next to them. To use one in your own project, copy its Java file and add the `com.invoicexml:invoicexml-facturx` dependency instead, as shown under [Installation](../README.md#installation).
 
-Get an API key with the **30-day free trial: 100 credits, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup). The calls use credits from your account, so run the examples with test data.
+Get an API key with a **free trial, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup). The calls use credits from your account, so run the examples with test data.

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.invoicexml.facturx.email.EmailMessage;
 import com.invoicexml.facturx.email.EmailSendResult;
+import com.invoicexml.facturx.extract.ExtractMetaResponse;
 import com.invoicexml.facturx.model.CreateInvoiceRequest;
 import com.invoicexml.facturx.model.InvoiceDocument;
 import com.invoicexml.facturx.model.InvoiceOptions;
@@ -883,6 +884,58 @@ class FacturXClientTest {
 
         assertArrayEquals(zip, client().extractAttachments(FileUpload.ofPdf(PDF)));
         assertEquals("/v1/extract/attachments", stub.last().uri().getPath());
+    }
+
+    @Test
+    void extractMetaUploadsTheFileAndMapsTheAnswer() {
+        stub.respondJson(200, "{\"type\":\"hybrid-pdf\",\"isEInvoice\":true,\"syntax\":\"cii\","
+                + "\"profile\":\"en16931\",\"customizationId\":\"urn:cen.eu:en16931:2017\","
+                + "\"validateWith\":\"/v1/validate/zugferd\",\"hasAttachments\":true}");
+
+        ExtractMetaResponse meta = client().extractMeta(FileUpload.ofPdf(PDF));
+
+        TransportRequest r = stub.last();
+        assertEquals("https://api.invoicexml.com/v1/extract/meta", r.uri().toString());
+        assertEquals("application/json", r.header("Accept"));
+        assertTrue(body(r).contains("name=\"file\"; filename=\"invoice.pdf\""));
+        assertEquals("hybrid-pdf", meta.getType());
+        assertTrue(meta.isEInvoice());
+        assertEquals("cii", meta.getSyntax());
+        assertEquals("en16931", meta.getProfile());
+        assertEquals("urn:cen.eu:en16931:2017", meta.getCustomizationId());
+        assertEquals("/v1/validate/zugferd", meta.getValidateWith());
+        assertTrue(meta.hasAttachments());
+    }
+
+    @Test
+    void extractMetaAcceptsAnyFileAndMapsNullsForOtherFiles() {
+        stub.respondJson(200, "{\"type\":\"other\",\"isEInvoice\":false,\"syntax\":null,\"profile\":null,"
+                + "\"customizationId\":null,\"validateWith\":null,\"hasAttachments\":false}");
+
+        ExtractMetaResponse meta = client().extractMeta(
+                FileUpload.of("photo.png", new byte[] {(byte) 0x89, 0x50, 0x4e, 0x47}));
+
+        assertTrue(body(stub.last()).contains("name=\"file\"; filename=\"photo.png\""));
+        assertEquals("other", meta.getType());
+        assertFalse(meta.isEInvoice());
+        assertNull(meta.getSyntax());
+        assertNull(meta.getProfile());
+        assertNull(meta.getCustomizationId());
+        assertNull(meta.getValidateWith());
+        assertFalse(meta.hasAttachments());
+    }
+
+    @Test
+    void extractMetaRetriesAfterRateLimit() {
+        stub.respondJson(429, "{}", "Retry-After", "1").respondJson(200, "{\"type\":\"xml\",\"isEInvoice\":true,"
+                + "\"syntax\":\"cii\",\"profile\":\"en16931\",\"customizationId\":null,"
+                + "\"validateWith\":\"/v1/validate/cii\",\"hasAttachments\":false}");
+
+        ExtractMetaResponse meta = client().extractMeta(FileUpload.ofXml(XML));
+
+        assertEquals(2, stub.requests.size());
+        assertEquals(1, sleeps.size());
+        assertEquals("/v1/validate/cii", meta.getValidateWith());
     }
 
     // -------------------------------------------------------------- parse

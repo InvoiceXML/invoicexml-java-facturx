@@ -34,7 +34,7 @@ implementation 'com.invoicexml:invoicexml-facturx:0.5.0'
 
 ## Get an API key
 
-Sign up at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup) for a 30-day free trial with 100 credits. No credit card is needed.
+Sign up at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup) for a free trial. No credit card is needed.
 
 ## Create a Factur-X invoice
 
@@ -79,6 +79,7 @@ Totals and the VAT breakdown are calculated from the lines. The PDF is a Factur-
 | `parseJson(pdf)` | `POST /v1/parse/json` | `ParsedInvoice`, check before use |
 | `extractJson(file)` | `POST /v1/extract/json` | `InvoiceDocument` |
 | `extractAttachments(file)` | `POST /v1/extract/attachments` | ZIP of embedded documents (`byte[]`) |
+| `extractMeta(file)` | `POST /v1/extract/meta` | `ExtractMetaResponse` |
 
 File parameters accept a `Path` or a `FileUpload`. `FileUpload.ofPdf(bytes)` and `FileUpload.ofXml(string)` cover in-memory documents.
 
@@ -158,6 +159,17 @@ try {
 ```
 
 Each finding carries the rule id (for example `BR-CO-10`), the layer (`xsd`, `en16931` or `cius`), a plain-language message, the field paths into your invoice, and the verbatim validator output.
+
+## Tell what a received file is
+
+`extractMeta` tells what a file is before you process it: a Factur-X or ZUGFeRD PDF, a CII or UBL e-invoice, a regular PDF or any other file. Any file type can be sent, for example every attachment of an inbound mailbox. For an e-invoice the answer adds the syntax, the declared profile, the validation endpoint to call next and whether the invoice embeds attachments. A Factur-X PDF gets `/v1/validate/zugferd`, which runs the same checks as `validateFacturX`. See the [reference](https://www.invoicexml.com/docs/api/extract/meta).
+
+```java
+ExtractMetaResponse meta = client.extractMeta(Path.of("piece-jointe.pdf"));
+if (meta.isEInvoice()) {
+    System.out.println(meta.getProfile() + ", validate with " + meta.getValidateWith());
+}
+```
 
 ## Validate incoming invoices
 
@@ -270,7 +282,7 @@ The client is immutable and thread-safe. Create one instance and share it. To re
 
 ## Examples
 
-The [examples](examples) folder holds a small program per common task: create with your own PDF, create CII and embed, validate, render, convert, transform, parse with AI, and extract. The create examples build their invoice inline, and every file an example reads is set by a path constant at the top. Each one runs with `./mvnw -q test-compile exec:java -Dexec.mainClass=<name>`. See [examples/README.md](examples/README.md).
+The [examples](examples) folder holds a small program per common task: create with your own PDF, create CII and embed, validate, render, convert, transform, parse with AI, extract, and detect the file type. The create examples build their invoice inline, and every file an example reads is set by a path constant at the top. Each one runs with `./mvnw -q test-compile exec:java -Dexec.mainClass=<name>`. See [examples/README.md](examples/README.md).
 
 ## Documentation
 

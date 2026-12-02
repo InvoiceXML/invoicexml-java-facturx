@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.invoicexml.facturx.email.EmailMessage;
 import com.invoicexml.facturx.email.EmailSendResult;
+import com.invoicexml.facturx.extract.ExtractMetaResponse;
 import com.invoicexml.facturx.model.CreateInvoiceRequest;
 import com.invoicexml.facturx.model.InvoiceDocument;
 import com.invoicexml.facturx.model.InvoiceOptions;
@@ -859,6 +860,30 @@ public final class FacturXClient {
      */
     public byte[] extractAttachments(FileUpload file) {
         return postMultipart("/v1/extract/attachments", new Multipart().file("file", file), null).body();
+    }
+
+    /**
+     * Tells what a file is: a ZUGFeRD or Factur-X PDF, a CII or UBL e-invoice (XRechnung
+     * included), or a regular PDF or other file, with the declared profile, the validation
+     * endpoint to call next and whether the invoice embeds attachments. Any file type can be sent.
+     *
+     * @param file the file, of any type
+     * @return what the file is
+     */
+    public ExtractMetaResponse extractMeta(Path file) {
+        return extractMeta(FileUpload.of(file));
+    }
+
+    /**
+     * Tells what an uploaded file is, with the declared profile, the validation endpoint
+     * to call next and whether the invoice embeds attachments. Any file type can be sent.
+     *
+     * @param file the upload, of any type
+     * @return what the file is
+     * @see #extractMeta(Path)
+     */
+    public ExtractMetaResponse extractMeta(FileUpload file) {
+        return postMultipartForJson("/v1/extract/meta", new Multipart().file("file", file), ExtractMetaResponse.class);
     }
 
     // -------------------------------------------------------------- plumbing
