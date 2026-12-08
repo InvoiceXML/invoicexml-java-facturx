@@ -168,9 +168,9 @@ public final class FacturXClient {
     }
 
     /**
-     * Creates a plain CII invoice XML with options: extra rule sets such as
-     * {@link RuleSet#BR_FR}, or the language of the default texts. The PDF
-     * rendering options do not apply.
+     * Creates a plain CII invoice XML with options: the schema, extra rule sets
+     * such as {@link RuleSet#BR_FR}, or the language of the default texts. The
+     * PDF rendering options do not apply.
      *
      * @param invoice the invoice
      * @param options the options, or {@code null} for the defaults

@@ -21,6 +21,9 @@ public final class InvoiceOptions {
     @JsonProperty("profile")
     private UblProfile profile;
 
+    @JsonProperty("schema")
+    private CiiSchema schema;
+
     @JsonProperty("rules")
     private List<RuleSet> rules;
 
@@ -60,6 +63,26 @@ public final class InvoiceOptions {
      */
     public InvoiceOptions setProfile(UblProfile profile) {
         this.profile = profile;
+        return this;
+    }
+
+    /**
+     * Returns the value of {@code schema}. Schema the produced CII is validated against. {@link CiiSchema#D16B} (the default) uses the generic UN/CEFACT CII D16B schema. {@link CiiSchema#ZUGFERD} or {@link CiiSchema#FACTURX} uses the ZUGFeRD / Factur-X schema of the profile declared in {@code specificationId}, as {@code /v1/create/facturx} does. The other create routes ignore it.
+     *
+     * @return the value, or {@code null} when not set
+     */
+    public CiiSchema getSchema() {
+        return schema;
+    }
+
+    /**
+     * Sets {@code schema}. Schema the produced CII is validated against. {@link CiiSchema#D16B} (the default) uses the generic UN/CEFACT CII D16B schema. {@link CiiSchema#ZUGFERD} or {@link CiiSchema#FACTURX} uses the ZUGFeRD / Factur-X schema of the profile declared in {@code specificationId}, as {@code /v1/create/facturx} does. The other create routes ignore it.
+     *
+     * @param schema the new value, or {@code null} to omit it
+     * @return this instance
+     */
+    public InvoiceOptions setSchema(CiiSchema schema) {
+        this.schema = schema;
         return this;
     }
 
@@ -207,6 +230,7 @@ public final class InvoiceOptions {
         }
         InvoiceOptions that = (InvoiceOptions) o;
         return Objects.equals(profile, that.profile)
+                && Objects.equals(schema, that.schema)
                 && Objects.equals(rules, that.rules)
                 && Objects.equals(language, that.language)
                 && Objects.equals(brandColor, that.brandColor)
@@ -217,13 +241,14 @@ public final class InvoiceOptions {
 
     @Override
     public int hashCode() {
-        return Objects.hash(profile, rules, language, brandColor, pdfUrl, logoUrl, includeAdvancedProperties);
+        return Objects.hash(profile, schema, rules, language, brandColor, pdfUrl, logoUrl, includeAdvancedProperties);
     }
 
     @Override
     public String toString() {
         return "InvoiceOptions{"
                 + "profile=" + profile
+                + ", schema=" + schema
                 + ", rules=" + rules
                 + ", language=" + language
                 + ", brandColor=" + brandColor

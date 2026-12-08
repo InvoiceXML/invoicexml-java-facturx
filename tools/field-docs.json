@@ -142,6 +142,8 @@
     "paymentAccountName": "Payment account name.",
     "bic": "Payment service provider identifier. BIC of the payee's payment service provider.",
     "mandateReference": "Mandate reference identifier.",
+    "creditorIdentifier": "Seller's SEPA creditor identifier, for SEPA direct debit (payment means code 59).",
+    "debitedAccountIdentifier": "IBAN of the buyer's account to be debited, for direct debit.",
     "paymentTerms": "Payment terms."
   },
   "PrecedingInvoiceReference": {

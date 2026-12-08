@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.invoicexml.facturx.email.EmailMessage;
 import com.invoicexml.facturx.email.EmailSendResult;
 import com.invoicexml.facturx.extract.ExtractMetaResponse;
+import com.invoicexml.facturx.model.CiiSchema;
 import com.invoicexml.facturx.model.CreateInvoiceRequest;
 import com.invoicexml.facturx.model.InvoiceDocument;
 import com.invoicexml.facturx.model.InvoiceOptions;
@@ -187,6 +188,18 @@ class FacturXClientTest {
         assertEquals(1, options.get("rules").size());
         assertEquals("br-fr", options.get("rules").get(0).asText());
         assertEquals(2, options.size(), "unset options must be omitted");
+    }
+
+    @Test
+    void createCiiSendsSchema() throws Exception {
+        stub.respond(200, "application/xml", XML.getBytes(StandardCharsets.UTF_8));
+
+        client().createCii(Fixtures.invoice(), new InvoiceOptions().setSchema(CiiSchema.FACTURX));
+
+        assertEquals("/v1/create/cii", stub.last().uri().getPath());
+        JsonNode options = json.readTree(stub.last().body()).get("options");
+        assertEquals("facturx", options.get("schema").asText());
+        assertEquals(1, options.size(), "unset options must be omitted");
     }
 
     @Test

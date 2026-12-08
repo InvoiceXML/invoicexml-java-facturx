@@ -1006,6 +1006,13 @@
               "string"
             ]
           },
+          "schema": {
+            "pattern": "^(?i:d16b|zugferd|facturx)$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "rules": {
             "type": [
               "null",
@@ -1365,6 +1372,18 @@
             ]
           },
           "mandateReference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "creditorIdentifier": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "debitedAccountIdentifier": {
             "type": [
               "null",
               "string"

@@ -37,6 +37,12 @@ public final class PaymentDetails {
     @JsonProperty("mandateReference")
     private String mandateReference;
 
+    @JsonProperty("creditorIdentifier")
+    private String creditorIdentifier;
+
+    @JsonProperty("debitedAccountIdentifier")
+    private String debitedAccountIdentifier;
+
     @JsonProperty("paymentTerms")
     private String paymentTerms;
 
@@ -185,6 +191,46 @@ public final class PaymentDetails {
     }
 
     /**
+     * Returns the value of {@code creditorIdentifier}. Seller's SEPA creditor identifier, for SEPA direct debit (payment means code 59).
+     *
+     * @return the value, or {@code null} when not set
+     */
+    public String getCreditorIdentifier() {
+        return creditorIdentifier;
+    }
+
+    /**
+     * Sets {@code creditorIdentifier}. Seller's SEPA creditor identifier, for SEPA direct debit (payment means code 59).
+     *
+     * @param creditorIdentifier the new value, or {@code null} to omit it
+     * @return this instance
+     */
+    public PaymentDetails setCreditorIdentifier(String creditorIdentifier) {
+        this.creditorIdentifier = creditorIdentifier;
+        return this;
+    }
+
+    /**
+     * Returns the value of {@code debitedAccountIdentifier}. IBAN of the buyer's account to be debited, for direct debit.
+     *
+     * @return the value, or {@code null} when not set
+     */
+    public String getDebitedAccountIdentifier() {
+        return debitedAccountIdentifier;
+    }
+
+    /**
+     * Sets {@code debitedAccountIdentifier}. IBAN of the buyer's account to be debited, for direct debit.
+     *
+     * @param debitedAccountIdentifier the new value, or {@code null} to omit it
+     * @return this instance
+     */
+    public PaymentDetails setDebitedAccountIdentifier(String debitedAccountIdentifier) {
+        this.debitedAccountIdentifier = debitedAccountIdentifier;
+        return this;
+    }
+
+    /**
      * Returns the value of {@code paymentTerms}. Payment terms.
      *
      * @return the value, or {@code null} when not set
@@ -220,12 +266,14 @@ public final class PaymentDetails {
                 && Objects.equals(paymentAccountName, that.paymentAccountName)
                 && Objects.equals(bic, that.bic)
                 && Objects.equals(mandateReference, that.mandateReference)
+                && Objects.equals(creditorIdentifier, that.creditorIdentifier)
+                && Objects.equals(debitedAccountIdentifier, that.debitedAccountIdentifier)
                 && Objects.equals(paymentTerms, that.paymentTerms);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(paymentMeansCode, paymentMeansText, remittanceInformation, paymentAccountIdentifier, paymentAccountName, bic, mandateReference, paymentTerms);
+        return Objects.hash(paymentMeansCode, paymentMeansText, remittanceInformation, paymentAccountIdentifier, paymentAccountName, bic, mandateReference, creditorIdentifier, debitedAccountIdentifier, paymentTerms);
     }
 
     @Override
@@ -238,6 +286,8 @@ public final class PaymentDetails {
                 + ", paymentAccountName=" + paymentAccountName
                 + ", bic=" + bic
                 + ", mandateReference=" + mandateReference
+                + ", creditorIdentifier=" + creditorIdentifier
+                + ", debitedAccountIdentifier=" + debitedAccountIdentifier
                 + ", paymentTerms=" + paymentTerms
                 + "}";
     }

@@ -8,6 +8,7 @@ import com.invoicexml.facturx.InvoiceValidationException;
 import com.invoicexml.facturx.InvoiceXmlApiException;
 import com.invoicexml.facturx.model.BuyerParty;
 import com.invoicexml.facturx.model.BuyerPostalAddress;
+import com.invoicexml.facturx.model.CiiSchema;
 import com.invoicexml.facturx.model.InvoiceDocument;
 import com.invoicexml.facturx.model.InvoiceLine;
 import com.invoicexml.facturx.model.InvoiceOptions;
@@ -67,8 +68,11 @@ public class CreateCiiAndEmbed {
                                 .setRate(new BigDecimal("20"))));
 
         try {
-            // 1. Build the CII XML from the invoice data. The language words the default texts, such as the payment terms.
-            InvoiceOptions options = new InvoiceOptions().setLanguage(PdfLanguage.FR);
+            // 1. Build the CII XML from the invoice data. The schema validates it against the Factur-X profile schema, and the
+            //    language words the default texts, such as the payment terms.
+            InvoiceOptions options = new InvoiceOptions()
+                    .setSchema(CiiSchema.FACTURX)
+                    .setLanguage(PdfLanguage.FR);
             // options.addRule(RuleSet.BR_FR); // optional: also check the French BR-FR rules (they need more data, see the README)
             String cii = client.createCii(invoice, options);
 
