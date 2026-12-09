@@ -53,6 +53,8 @@ public final class ErrorCodes {
     public static final int PROCESSING_TIMEOUT = 4023;
     /** The amounts read from the PDF do not add up to its printed total. Billed; correct invoiceData and create the invoice from it. */
     public static final int TOTALS_MISMATCH = 4024;
+    /** The PDF has more pages than AI extraction reads. The error detail names the page count and the limit. */
+    public static final int TOO_MANY_PAGES = 4025;
 
     private ErrorCodes() {
     }
