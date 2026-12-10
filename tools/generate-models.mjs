@@ -16,6 +16,10 @@
 //   * PaymentDetails.paymentMeansCode is untyped; it is a UNTDID 4461 string code.
 //   * InvoiceDocument.notes is an untyped array; each entry is an InvoiceNote
 //     object ({ note, subjectCode }), and the API also accepts a bare string.
+//
+// "firstEntryAliases" in tools/generator-config.json keeps properties that moved
+// into a list as deprecated accessors of the list's first entry. They have no
+// field of their own, so they are never serialized.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,6 +112,7 @@ const CLASS_DOCS = {
   DeliveryPostalAddress: 'Deliver-to address.',
   InvoicingPeriod: 'Invoicing period.',
   PaymentDetails: 'Payment instructions and payment terms.',
+  PaymentAccount: 'Payee bank account.',
   DocumentLevelAllowance: 'Document level allowance.',
   DocumentLevelCharge: 'Document level charge.',
   DocumentTotals: 'Document totals. Calculated from the lines when omitted.',
@@ -132,6 +137,9 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const singular = (s) => (s.endsWith('s') ? s.slice(0, -1) : s);
 const JAVA_KEYWORDS = new Set(['default', 'class', 'package', 'import', 'new', 'final', 'public']);
 const field = (p) => (JAVA_KEYWORDS.has(p) ? p + 'Value' : p);
+// Excluded properties and first-entry aliases get no field.
+const excluded = (owner, p) =>
+  (config.excludeProperties?.[owner] || []).includes(p) || (config.firstEntryAliases?.[owner]?.properties || []).includes(p);
 const escapeDoc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\//g, '*&#47;');
 
 function unwrapRef(prop) {
@@ -193,7 +201,7 @@ const reachable = new Set();
     reachable.add(n);
     const next = [];
     for (const [p, def] of Object.entries(s.properties || {})) {
-      if ((config.excludeProperties?.[n] || []).includes(p)) continue;
+      if (excluded(n, p)) continue;
       const t = javaType(n, p, def);
       if (t.ref) next.push(t.ref);
     }
@@ -217,7 +225,8 @@ function emitClass(name) {
   const isRecord = !!s.properties?.identifier || name === 'ItemAttribute';
   const required = new Set((s.required || []).filter((r) =>
     !isRecord || ![].concat(s.properties[r]?.type || []).includes('null')));
-  const props = Object.entries(s.properties || {}).filter(([p]) => !(config.excludeProperties?.[name] || []).includes(p));
+  const props = Object.entries(s.properties || {}).filter(([p]) => !excluded(name, p));
+  const aliases = config.firstEntryAliases?.[name];
   const imports = new Set([
     'com.fasterxml.jackson.annotation.JsonAutoDetect',
     'com.fasterxml.jackson.annotation.JsonIgnoreProperties',
@@ -234,6 +243,7 @@ function emitClass(name) {
   const isIdentifierPair = fields.length >= 2 && fields[0].json === 'identifier' && fields[1].json === 'schemeId';
   const isNote = name === 'InvoiceNote';
   if (isNote) imports.add('com.fasterxml.jackson.annotation.JsonCreator');
+  if (aliases) imports.add('com.fasterxml.jackson.annotation.JsonIgnore');
 
   let o = HEADER + `package ${pkg};\n\n`;
   o += [...imports].sort().map((i) => `import ${i};\n`).join('') + '\n';
@@ -280,6 +290,8 @@ function emitClass(name) {
     }
   }
 
+  if (aliases) o += emitFirstEntryAliases(name, fields.find((f) => f.json === aliases.list), aliases.properties);
+
   // equals / hashCode / toString
   const eq = fields.map((f) => (f.type.java === 'byte[]' ? `Arrays.equals(${f.name}, that.${f.name})` : `Objects.equals(${f.name}, that.${f.name})`));
   o += `\n    @Override\n    public boolean equals(Object o) {\n        if (this == o) {\n            return true;\n        }\n        if (!(o instanceof ${name})) {\n            return false;\n        }\n`;
@@ -293,6 +305,34 @@ function emitClass(name) {
   });
   o += `\n    @Override\n    public String toString() {\n        return "${name}{"${ts.length ? '\n                + ' + ts.join('\n                + ') : ''}\n                + "}";\n    }\n}\n`;
   write(`${name}.java`, o);
+}
+
+// Deprecated accessors of the first entry of a list, for properties that moved
+// into the list's item type. Getters read the first entry (null when there is
+// none); setters write it, creating the list and the entry unless the value is null.
+function emitFirstEntryAliases(owner, list, properties) {
+  if (!list?.type.list?.ref) throw new Error(`First-entry aliases of ${owner} need a list of objects`);
+  const item = list.type.list.java;
+  const helper = `first${item}`;
+  const deprecated = `@deprecated Use {@code get${cap(list.name)}().get(0)} instead. Will be removed in the next major version.`;
+  let o = '';
+  for (const p of properties) {
+    const def = schemas[item].properties?.[p];
+    if (!def) throw new Error(`Alias ${owner}.${p} has no property ${p} on ${item}`);
+    const type = javaType(item, p, def);
+    const doc = propertyDoc(item, p, def, type);
+    const C = cap(field(p));
+    o += `\n    /**\n     * Returns {@code ${p}} of the first entry of {@code ${list.json}}.${doc ? ' ' + doc : ''}\n     *\n`;
+    o += `     * @return the value, or {@code null} when {@code ${list.json}} has no entry\n     * ${deprecated}\n     */\n`;
+    o += `    @Deprecated\n    @JsonIgnore\n    public ${type.java} get${C}() {\n        ${item} first = ${helper}(false);\n        return first == null ? null : first.get${C}();\n    }\n`;
+    o += `\n    /**\n     * Sets {@code ${p}} on the first entry of {@code ${list.json}}, creating the list and the entry when needed.${doc ? ' ' + doc : ''}\n     *\n`;
+    o += `     * @param ${field(p)} the new value; {@code null} creates no entry\n     * @return this instance\n     * ${deprecated}\n     */\n`;
+    o += `    @Deprecated\n    @JsonIgnore\n    public ${owner} set${C}(${type.java} ${field(p)}) {\n        ${item} first = ${helper}(${field(p)} != null);\n`;
+    o += `        if (first != null) {\n            first.set${C}(${field(p)});\n        }\n        return this;\n    }\n`;
+  }
+  o += `\n    private ${item} ${helper}(boolean create) {\n        if (${list.name} == null || ${list.name}.isEmpty()) {\n            if (!create) {\n                return null;\n            }\n`;
+  o += `            ${list.name} = new ArrayList<>();\n            ${list.name}.add(new ${item}());\n        }\n        return ${list.name}.get(0);\n    }\n`;
+  return o;
 }
 
 function write(file, content) {

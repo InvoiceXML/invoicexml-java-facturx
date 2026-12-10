@@ -6,6 +6,7 @@ import com.invoicexml.facturx.model.InvoiceDocument;
 import com.invoicexml.facturx.model.InvoiceLine;
 import com.invoicexml.facturx.model.ItemInformation;
 import com.invoicexml.facturx.model.LineVatInformation;
+import com.invoicexml.facturx.model.PaymentAccount;
 import com.invoicexml.facturx.model.PaymentDetails;
 import com.invoicexml.facturx.model.PriceDetails;
 import com.invoicexml.facturx.model.SellerLegalRegistration;
@@ -38,7 +39,7 @@ final class Fixtures {
                         .setName("Librairie Grand Siecle SAS")
                         .setPostalAddress(new BuyerPostalAddress()
                                 .setLine1("5 Boulevard Saint-Germain").setCity("Paris").setPostCode("75005").setCountry("FR")))
-                .setPaymentDetails(new PaymentDetails().setPaymentAccountIdentifier("FR7630006000011234567890189"))
+                .setPaymentDetails(new PaymentDetails().addPaymentAccount(new PaymentAccount().setPaymentAccountIdentifier("FR7630006000011234567890189")))
                 .addLine(new InvoiceLine()
                         .setQuantity(new BigDecimal("12"))
                         .setItem(new ItemInformation().setName("Maintenance applicative"))

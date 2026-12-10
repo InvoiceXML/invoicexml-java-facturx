@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- Add `paymentAccounts` to `PaymentDetails`: several payee bank accounts, the first is the main account. Each entry is the new `PaymentAccount` model with `paymentAccountIdentifier`, `paymentAccountName` and `bic`.
+- Migration: `paymentAccountIdentifier`, `paymentAccountName` and `bic` on `PaymentDetails` are deprecated; use `paymentAccounts[0]` instead. They will be removed in the next major version.
+- Add `creditorIdentifier` and `debitedAccountIdentifier` to `PaymentDetails`, so a SEPA direct debit invoice can state the seller's creditor identifier and the IBAN to be debited.
+- Add `InvoiceOptions.setSchema` (`CiiSchema`) for `createCii`: `D16B` (the default) validates the CII against the generic UN/CEFACT CII D16B schema, `ZUGFERD` or `FACTURX` against the ZUGFeRD / Factur-X schema of the declared profile.
+- Add `ErrorCodes.TOO_MANY_PAGES` (4025), returned when a PDF has more pages than AI extraction reads.
+
 ## 0.6.0
 
 - Add `extractMeta`, which tells what a file is (a ZUGFeRD or Factur-X PDF, a CII or UBL e-invoice with XRechnung included, or a regular PDF or other file), with the declared profile, the validation endpoint to call next and whether the invoice embeds attachments. A file that is no e-invoice is a normal result, not an error.

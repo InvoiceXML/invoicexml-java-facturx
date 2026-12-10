@@ -884,6 +884,10 @@ class FacturXClientTest {
         assertEquals("0002", invoice.getSeller().getLegalRegistration().getSchemeId());
         assertEquals("EM", invoice.getSeller().getElectronicAddress().getSchemeId());
         assertEquals("58", invoice.getPaymentDetails().getPaymentMeansCode());
+        assertEquals(2, invoice.getPaymentDetails().getPaymentAccounts().size());
+        assertEquals("FR7630006000011234567890189", invoice.getPaymentDetails().getPaymentAccounts().get(0).getPaymentAccountIdentifier());
+        assertEquals("BNPAFRPPXXX", invoice.getPaymentDetails().getPaymentAccounts().get(0).getBic());
+        assertEquals("FR7610107001011234567890129", invoice.getPaymentDetails().getPaymentAccounts().get(1).getPaymentAccountIdentifier());
         assertEquals(0, new BigDecimal("3541.50").compareTo(invoice.getTotals().getGrandTotalAmount()));
         assertEquals(0, new BigDecimal("5.5").compareTo(invoice.getVatBreakdowns().get(1).getRate()));
         assertArrayEquals("hello".getBytes(StandardCharsets.US_ASCII),

@@ -2,9 +2,12 @@
 package com.invoicexml.facturx.model;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -25,14 +28,8 @@ public final class PaymentDetails {
     @JsonProperty("remittanceInformation")
     private String remittanceInformation;
 
-    @JsonProperty("paymentAccountIdentifier")
-    private String paymentAccountIdentifier;
-
-    @JsonProperty("paymentAccountName")
-    private String paymentAccountName;
-
-    @JsonProperty("bic")
-    private String bic;
+    @JsonProperty("paymentAccounts")
+    private List<PaymentAccount> paymentAccounts;
 
     @JsonProperty("mandateReference")
     private String mandateReference;
@@ -111,62 +108,36 @@ public final class PaymentDetails {
     }
 
     /**
-     * Returns the value of {@code paymentAccountIdentifier}. Payment account identifier. IBAN or proprietary account number.
+     * Returns the value of {@code paymentAccounts}. Payee bank accounts the buyer can pay to. The first entry is the main account, the one the payment QR code points at.
      *
      * @return the value, or {@code null} when not set
      */
-    public String getPaymentAccountIdentifier() {
-        return paymentAccountIdentifier;
+    public List<PaymentAccount> getPaymentAccounts() {
+        return paymentAccounts;
     }
 
     /**
-     * Sets {@code paymentAccountIdentifier}. Payment account identifier. IBAN or proprietary account number.
+     * Sets {@code paymentAccounts}. Payee bank accounts the buyer can pay to. The first entry is the main account, the one the payment QR code points at.
      *
-     * @param paymentAccountIdentifier the new value, or {@code null} to omit it
+     * @param paymentAccounts the new value, or {@code null} to omit it
      * @return this instance
      */
-    public PaymentDetails setPaymentAccountIdentifier(String paymentAccountIdentifier) {
-        this.paymentAccountIdentifier = paymentAccountIdentifier;
+    public PaymentDetails setPaymentAccounts(List<PaymentAccount> paymentAccounts) {
+        this.paymentAccounts = paymentAccounts;
         return this;
     }
 
     /**
-     * Returns the value of {@code paymentAccountName}. Payment account name.
+     * Appends one entry to {@code paymentAccounts}.
      *
-     * @return the value, or {@code null} when not set
-     */
-    public String getPaymentAccountName() {
-        return paymentAccountName;
-    }
-
-    /**
-     * Sets {@code paymentAccountName}. Payment account name.
-     *
-     * @param paymentAccountName the new value, or {@code null} to omit it
+     * @param value the entry to append
      * @return this instance
      */
-    public PaymentDetails setPaymentAccountName(String paymentAccountName) {
-        this.paymentAccountName = paymentAccountName;
-        return this;
-    }
-
-    /**
-     * Returns the value of {@code bic}. Payment service provider identifier. BIC of the payee's payment service provider.
-     *
-     * @return the value, or {@code null} when not set
-     */
-    public String getBic() {
-        return bic;
-    }
-
-    /**
-     * Sets {@code bic}. Payment service provider identifier. BIC of the payee's payment service provider.
-     *
-     * @param bic the new value, or {@code null} to omit it
-     * @return this instance
-     */
-    public PaymentDetails setBic(String bic) {
-        this.bic = bic;
+    public PaymentDetails addPaymentAccount(PaymentAccount value) {
+        if (paymentAccounts == null) {
+            paymentAccounts = new ArrayList<>();
+        }
+        paymentAccounts.add(value);
         return this;
     }
 
@@ -250,6 +221,107 @@ public final class PaymentDetails {
         return this;
     }
 
+    /**
+     * Returns {@code paymentAccountIdentifier} of the first entry of {@code paymentAccounts}. Payment account identifier. IBAN or proprietary account number.
+     *
+     * @return the value, or {@code null} when {@code paymentAccounts} has no entry
+     * @deprecated Use {@code getPaymentAccounts().get(0)} instead. Will be removed in the next major version.
+     */
+    @Deprecated
+    @JsonIgnore
+    public String getPaymentAccountIdentifier() {
+        PaymentAccount first = firstPaymentAccount(false);
+        return first == null ? null : first.getPaymentAccountIdentifier();
+    }
+
+    /**
+     * Sets {@code paymentAccountIdentifier} on the first entry of {@code paymentAccounts}, creating the list and the entry when needed. Payment account identifier. IBAN or proprietary account number.
+     *
+     * @param paymentAccountIdentifier the new value; {@code null} creates no entry
+     * @return this instance
+     * @deprecated Use {@code getPaymentAccounts().get(0)} instead. Will be removed in the next major version.
+     */
+    @Deprecated
+    @JsonIgnore
+    public PaymentDetails setPaymentAccountIdentifier(String paymentAccountIdentifier) {
+        PaymentAccount first = firstPaymentAccount(paymentAccountIdentifier != null);
+        if (first != null) {
+            first.setPaymentAccountIdentifier(paymentAccountIdentifier);
+        }
+        return this;
+    }
+
+    /**
+     * Returns {@code paymentAccountName} of the first entry of {@code paymentAccounts}. Payment account name.
+     *
+     * @return the value, or {@code null} when {@code paymentAccounts} has no entry
+     * @deprecated Use {@code getPaymentAccounts().get(0)} instead. Will be removed in the next major version.
+     */
+    @Deprecated
+    @JsonIgnore
+    public String getPaymentAccountName() {
+        PaymentAccount first = firstPaymentAccount(false);
+        return first == null ? null : first.getPaymentAccountName();
+    }
+
+    /**
+     * Sets {@code paymentAccountName} on the first entry of {@code paymentAccounts}, creating the list and the entry when needed. Payment account name.
+     *
+     * @param paymentAccountName the new value; {@code null} creates no entry
+     * @return this instance
+     * @deprecated Use {@code getPaymentAccounts().get(0)} instead. Will be removed in the next major version.
+     */
+    @Deprecated
+    @JsonIgnore
+    public PaymentDetails setPaymentAccountName(String paymentAccountName) {
+        PaymentAccount first = firstPaymentAccount(paymentAccountName != null);
+        if (first != null) {
+            first.setPaymentAccountName(paymentAccountName);
+        }
+        return this;
+    }
+
+    /**
+     * Returns {@code bic} of the first entry of {@code paymentAccounts}. Payment service provider identifier. BIC of the payee's payment service provider.
+     *
+     * @return the value, or {@code null} when {@code paymentAccounts} has no entry
+     * @deprecated Use {@code getPaymentAccounts().get(0)} instead. Will be removed in the next major version.
+     */
+    @Deprecated
+    @JsonIgnore
+    public String getBic() {
+        PaymentAccount first = firstPaymentAccount(false);
+        return first == null ? null : first.getBic();
+    }
+
+    /**
+     * Sets {@code bic} on the first entry of {@code paymentAccounts}, creating the list and the entry when needed. Payment service provider identifier. BIC of the payee's payment service provider.
+     *
+     * @param bic the new value; {@code null} creates no entry
+     * @return this instance
+     * @deprecated Use {@code getPaymentAccounts().get(0)} instead. Will be removed in the next major version.
+     */
+    @Deprecated
+    @JsonIgnore
+    public PaymentDetails setBic(String bic) {
+        PaymentAccount first = firstPaymentAccount(bic != null);
+        if (first != null) {
+            first.setBic(bic);
+        }
+        return this;
+    }
+
+    private PaymentAccount firstPaymentAccount(boolean create) {
+        if (paymentAccounts == null || paymentAccounts.isEmpty()) {
+            if (!create) {
+                return null;
+            }
+            paymentAccounts = new ArrayList<>();
+            paymentAccounts.add(new PaymentAccount());
+        }
+        return paymentAccounts.get(0);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -262,9 +334,7 @@ public final class PaymentDetails {
         return Objects.equals(paymentMeansCode, that.paymentMeansCode)
                 && Objects.equals(paymentMeansText, that.paymentMeansText)
                 && Objects.equals(remittanceInformation, that.remittanceInformation)
-                && Objects.equals(paymentAccountIdentifier, that.paymentAccountIdentifier)
-                && Objects.equals(paymentAccountName, that.paymentAccountName)
-                && Objects.equals(bic, that.bic)
+                && Objects.equals(paymentAccounts, that.paymentAccounts)
                 && Objects.equals(mandateReference, that.mandateReference)
                 && Objects.equals(creditorIdentifier, that.creditorIdentifier)
                 && Objects.equals(debitedAccountIdentifier, that.debitedAccountIdentifier)
@@ -273,7 +343,7 @@ public final class PaymentDetails {
 
     @Override
     public int hashCode() {
-        return Objects.hash(paymentMeansCode, paymentMeansText, remittanceInformation, paymentAccountIdentifier, paymentAccountName, bic, mandateReference, creditorIdentifier, debitedAccountIdentifier, paymentTerms);
+        return Objects.hash(paymentMeansCode, paymentMeansText, remittanceInformation, paymentAccounts, mandateReference, creditorIdentifier, debitedAccountIdentifier, paymentTerms);
     }
 
     @Override
@@ -282,9 +352,7 @@ public final class PaymentDetails {
                 + "paymentMeansCode=" + paymentMeansCode
                 + ", paymentMeansText=" + paymentMeansText
                 + ", remittanceInformation=" + remittanceInformation
-                + ", paymentAccountIdentifier=" + paymentAccountIdentifier
-                + ", paymentAccountName=" + paymentAccountName
-                + ", bic=" + bic
+                + ", paymentAccounts=" + paymentAccounts
                 + ", mandateReference=" + mandateReference
                 + ", creditorIdentifier=" + creditorIdentifier
                 + ", debitedAccountIdentifier=" + debitedAccountIdentifier

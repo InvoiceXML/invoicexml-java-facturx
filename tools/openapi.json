@@ -1337,6 +1337,29 @@
           }
         }
       },
+      "PaymentAccount": {
+        "required": [
+          "paymentAccountIdentifier"
+        ],
+        "type": "object",
+        "properties": {
+          "paymentAccountIdentifier": {
+            "type": "string"
+          },
+          "paymentAccountName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "bic": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PaymentDetails": {
         "type": "object",
         "properties": {
@@ -1352,6 +1375,12 @@
               "null",
               "string"
             ]
+          },
+          "paymentAccounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAccount"
+            }
           },
           "paymentAccountIdentifier": {
             "type": [

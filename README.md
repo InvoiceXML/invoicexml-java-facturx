@@ -16,20 +16,20 @@ Maven:
 <dependency>
     <groupId>com.invoicexml</groupId>
     <artifactId>invoicexml-facturx</artifactId>
-    <version>0.5.0</version>
+    <version>0.7.0</version>
 </dependency>
 ```
 
 Gradle (Kotlin DSL):
 
 ```kotlin
-implementation("com.invoicexml:invoicexml-facturx:0.5.0")
+implementation("com.invoicexml:invoicexml-facturx:0.7.0")
 ```
 
 Gradle (Groovy DSL):
 
 ```groovy
-implementation 'com.invoicexml:invoicexml-facturx:0.5.0'
+implementation 'com.invoicexml:invoicexml-facturx:0.7.0'
 ```
 
 ## Get an API key
@@ -48,7 +48,7 @@ var invoice = new InvoiceDocument()
         .setPostalAddress(new SellerPostalAddress().setLine1("18 Rue de la Republique").setCity("Lyon").setPostCode("69002").setCountry("FR")))
     .setBuyer(new BuyerParty().setName("Librairie Grand Siecle SAS")
         .setPostalAddress(new BuyerPostalAddress().setLine1("5 Boulevard Saint-Germain").setCity("Paris").setPostCode("75005").setCountry("FR")))
-    .setPaymentDetails(new PaymentDetails().setPaymentAccountIdentifier("FR7630006000011234567890189"))
+    .setPaymentDetails(new PaymentDetails().addPaymentAccount(new PaymentAccount().setPaymentAccountIdentifier("FR7630006000011234567890189")))
     .addLine(new InvoiceLine().setQuantity(new BigDecimal("12")).setItem(new ItemInformation().setName("Maintenance applicative"))
         .setPriceDetails(new PriceDetails().setNetPrice(new BigDecimal("180.00"))).setVatInformation(new LineVatInformation().setRate(new BigDecimal("20"))));
 

@@ -10,6 +10,8 @@ import com.invoicexml.facturx.email.EmailMessage;
 import com.invoicexml.facturx.model.InvoiceDocument;
 import com.invoicexml.facturx.model.InvoiceNote;
 import com.invoicexml.facturx.model.InvoiceOptions;
+import com.invoicexml.facturx.model.PaymentAccount;
+import com.invoicexml.facturx.model.PaymentDetails;
 import com.invoicexml.facturx.model.RuleSet;
 import com.invoicexml.facturx.model.SellerIdentifier;
 import com.invoicexml.facturx.model.UblProfile;
@@ -68,6 +70,58 @@ class ModelTest {
     void identifierFactories() {
         assertEquals("0009", SellerIdentifier.of("12345678900012", "0009").getSchemeId());
         assertNull(SellerIdentifier.of("12345678900012").getSchemeId());
+    }
+
+    @Test
+    void paymentAccountsAreSentAsAList() throws Exception {
+        PaymentDetails details = new PaymentDetails()
+                .addPaymentAccount(new PaymentAccount().setPaymentAccountIdentifier("FR7630006000011234567890189").setBic("BNPAFRPPXXX"))
+                .addPaymentAccount(new PaymentAccount().setPaymentAccountIdentifier("FR7610107001011234567890129"));
+
+        assertEquals("{\"paymentAccounts\":[{\"paymentAccountIdentifier\":\"FR7630006000011234567890189\",\"bic\":\"BNPAFRPPXXX\"},"
+                + "{\"paymentAccountIdentifier\":\"FR7610107001011234567890129\"}]}", mapper.writeValueAsString(details));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void legacyAccountSettersCreateTheFirstEntry() throws Exception {
+        PaymentDetails details = new PaymentDetails()
+                .setPaymentAccountIdentifier("FR7630006000011234567890189").setPaymentAccountName("Atelier Numerique SARL").setBic("BNPAFRPPXXX");
+
+        assertEquals(List.of(new PaymentAccount().setPaymentAccountIdentifier("FR7630006000011234567890189").setPaymentAccountName("Atelier Numerique SARL").setBic("BNPAFRPPXXX")),
+                details.getPaymentAccounts());
+        assertEquals("FR7630006000011234567890189", details.getPaymentAccountIdentifier());
+        assertEquals("Atelier Numerique SARL", details.getPaymentAccountName());
+        assertEquals("BNPAFRPPXXX", details.getBic());
+        assertEquals("{\"paymentAccounts\":[{\"paymentAccountIdentifier\":\"FR7630006000011234567890189\",\"paymentAccountName\":\"Atelier Numerique SARL\",\"bic\":\"BNPAFRPPXXX\"}]}",
+                mapper.writeValueAsString(details));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void legacyAccountSettersUpdateTheExistingFirstEntry() {
+        PaymentDetails details = new PaymentDetails()
+                .addPaymentAccount(new PaymentAccount().setPaymentAccountIdentifier("FR7630006000011234567890189"))
+                .addPaymentAccount(new PaymentAccount().setPaymentAccountIdentifier("FR7610107001011234567890129"))
+                .setBic("BNPAFRPPXXX");
+
+        assertEquals(2, details.getPaymentAccounts().size());
+        assertEquals("BNPAFRPPXXX", details.getPaymentAccounts().get(0).getBic());
+        assertNull(details.getPaymentAccounts().get(1).getBic());
+        assertEquals("FR7630006000011234567890189", details.getPaymentAccountIdentifier());
+        assertEquals("BNPAFRPPXXX", details.getBic());
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void legacyAccountGettersReadNullAndNullSettersCreateNoEntry() {
+        PaymentDetails details = new PaymentDetails().setPaymentAccountIdentifier(null).setBic(null);
+
+        assertNull(details.getPaymentAccounts());
+        assertNull(details.getPaymentAccountIdentifier());
+        assertNull(details.getPaymentAccountName());
+        assertNull(details.getBic());
+        assertNull(details.setPaymentAccounts(List.of()).getBic());
     }
 
     @Test

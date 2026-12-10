@@ -5,6 +5,9 @@
   "excludeProperties": {
     "InvoiceOptions": ["syntax"]
   },
+  "firstEntryAliases": {
+    "PaymentDetails": { "list": "paymentAccounts", "properties": ["paymentAccountIdentifier", "paymentAccountName", "bic"] }
+  },
   "stringEnums": {
     "InvoiceOptions.profile": {
       "type": "UblProfile",
